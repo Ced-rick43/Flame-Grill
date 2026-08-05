@@ -1,0 +1,218 @@
+{
+  "collections": {
+    "profiles": {
+      "rules": "allow read: if request.auth != null && (request.auth.uid == userId || get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin'); allow write: if request.auth != null && (request.auth.uid == userId || get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin');",
+      "schema": {
+        "full_name": "string",
+        "phone": "string",
+        "email": "string",
+        "avatar_url": "string",
+        "default_store_id": "string",
+        "created_at": "timestamp"
+      }
+    },
+    "stores": {
+      "rules": "allow read: if true; allow write: if request.auth != null && get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin';",
+      "schema": {
+        "name": "string",
+        "code": "string",
+        "address": "string",
+        "city": "string",
+        "province": "string",
+        "lat": "number",
+        "lng": "number",
+        "phone": "string",
+        "timezone": "string",
+        "is_active": "boolean",
+        "opens_at": "string",
+        "closes_at": "string",
+        "has_drive_thru": "boolean",
+        "has_delivery": "boolean",
+        "created_at": "timestamp"
+      }
+    },
+    "user_roles": {
+      "rules": "allow read: if request.auth != null; allow write: if request.auth != null && get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin';",
+      "schema": {
+        "user_id": "string",
+        "store_id": "string",
+        "role": "string",
+        "created_at": "timestamp"
+      }
+    },
+    "categories": {
+      "rules": "allow read: if true; allow write: if request.auth != null && get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin';",
+      "schema": {
+        "name": "string",
+        "slug": "string",
+        "description": "string",
+        "image_url": "string",
+        "sort_order": "number",
+        "is_active": "boolean"
+      }
+    },
+    "menu_items": {
+      "rules": "allow read: if true; allow write: if request.auth != null && get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin';",
+      "schema": {
+        "category_id": "string",
+        "name": "string",
+        "slug": "string",
+        "description": "string",
+        "image_url": "string",
+        "base_price": "number",
+        "calories": "number",
+        "is_active": "boolean",
+        "is_featured": "boolean",
+        "prep_seconds": "number",
+        "sort_order": "number",
+        "tags": "array"
+      }
+    },
+    "item_variants": {
+      "rules": "allow read: if true; allow write: if request.auth != null && get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin';",
+      "schema": {
+        "menu_item_id": "string",
+        "name": "string",
+        "price_delta": "number",
+        "is_default": "boolean",
+        "sort_order": "number"
+      }
+    },
+    "modifier_groups": {
+      "rules": "allow read: if true; allow write: if request.auth != null && get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin';",
+      "schema": {
+        "name": "string",
+        "selection_type": "string",
+        "min_select": "number",
+        "max_select": "number",
+        "is_required": "boolean"
+      }
+    },
+    "modifiers": {
+      "rules": "allow read: if true; allow write: if request.auth != null && get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin';",
+      "schema": {
+        "modifier_group_id": "string",
+        "name": "string",
+        "price_delta": "number",
+        "is_default": "boolean",
+        "is_active": "boolean",
+        "sort_order": "number"
+      }
+    },
+    "item_modifier_groups": {
+      "rules": "allow read: if true; allow write: if request.auth != null && get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin';",
+      "schema": {
+        "menu_item_id": "string",
+        "modifier_group_id": "string",
+        "sort_order": "number"
+      }
+    },
+    "combos": {
+      "rules": "allow read: if true; allow write: if request.auth != null && get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin';",
+      "schema": {
+        "name": "string",
+        "description": "string",
+        "image_url": "string",
+        "price": "number",
+        "is_active": "boolean"
+      }
+    },
+    "combo_slots": {
+      "rules": "allow read: if true; allow write: if request.auth != null && get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin';",
+      "schema": {
+        "combo_id": "string",
+        "label": "string",
+        "sort_order": "number"
+      }
+    },
+    "combo_slot_options": {
+      "rules": "allow read: if true; allow write: if request.auth != null && get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin';",
+      "schema": {
+        "combo_slot_id": "string",
+        "menu_item_id": "string",
+        "price_delta": "number"
+      }
+    },
+    "store_menu_availability": {
+      "rules": "allow read: if true; allow write: if request.auth != null;",
+      "schema": {
+        "store_id": "string",
+        "menu_item_id": "string",
+        "is_available": "boolean",
+        "unavailable_reason": "string"
+      }
+    },
+    "orders": {
+      "rules": "allow read: if request.auth != null; allow write: if request.auth != null;",
+      "schema": {
+        "order_number": "string",
+        "store_id": "string",
+        "customer_id": "string",
+        "channel": "string",
+        "status": "string",
+        "subtotal": "number",
+        "discount_total": "number",
+        "tax_total": "number",
+        "delivery_fee": "number",
+        "grand_total": "number",
+        "payment_status": "string",
+        "table_number": "string",
+        "notes": "string",
+        "placed_at": "timestamp",
+        "promised_at": "timestamp",
+        "completed_at": "timestamp",
+        "cancelled_reason": "string",
+        "created_by": "string"
+      }
+    },
+    "order_items": {
+      "rules": "allow read: if request.auth != null; allow write: if request.auth != null;",
+      "schema": {
+        "order_id": "string",
+        "menu_item_id": "string",
+        "variant_id": "string",
+        "combo_id": "string",
+        "name_snapshot": "string",
+        "unit_price": "number",
+        "quantity": "number",
+        "line_total": "number",
+        "notes": "string",
+        "prep_status": "string"
+      }
+    },
+    "order_item_modifiers": {
+      "rules": "allow read: if request.auth != null; allow write: if request.auth != null;",
+      "schema": {
+        "order_item_id": "string",
+        "modifier_id": "string",
+        "name_snapshot": "string",
+        "price_delta": "number"
+      }
+    },
+    "order_status_events": {
+      "rules": "allow read: if request.auth != null; allow write: if request.auth != null;",
+      "schema": {
+        "order_id": "string",
+        "from_status": "string",
+        "to_status": "string",
+        "changed_by": "string",
+        "changed_at": "timestamp",
+        "note": "string"
+      }
+    },
+    "payments": {
+      "rules": "allow read: if request.auth != null; allow write: if request.auth != null;",
+      "schema": {
+        "order_id": "string",
+        "method": "string",
+        "amount": "number",
+        "tendered": "number",
+        "change_given": "number",
+        "reference_no": "string",
+        "status": "string",
+        "processed_by": "string",
+        "processed_at": "timestamp"
+      }
+    }
+  }
+}

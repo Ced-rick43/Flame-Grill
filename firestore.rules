@@ -1,0 +1,128 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+  
+    function hasRole(role, storeId) {
+      let roleDoc = get(/databases/$(database)/documents/user_roles/$(request.auth.uid));
+      return roleDoc != null && 
+        (roleDoc.data.role == role || roleDoc.data.role == 'admin') &&
+        (storeId == null || roleDoc.data.store_id == storeId || !('store_id' in roleDoc.data) || roleDoc.data.store_id == null);
+    }
+    
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasOrderAccess(orderId) {
+      let orderDoc = get(/databases/$(database)/documents/orders/$(orderId));
+      return orderDoc != null && (
+        isOwner(orderDoc.data.customer_id) || 
+        hasRole('admin', null) || 
+        hasRole('cashier', orderDoc.data.store_id) || 
+        hasRole('kitchen', orderDoc.data.store_id) || 
+        hasRole('store_manager', orderDoc.data.store_id)
+      );
+    }
+
+    match /profiles/{userId} {
+      allow read, write: if isOwner(userId) || hasRole('admin', null);
+    }
+
+    match /stores/{storeId} {
+      allow read: if true;
+      allow write: if hasRole('admin', null);
+    }
+
+    match /user_roles/{roleId} {
+      allow read: if request.auth != null; // Everyone can read (mostly just themselves via query, or admins)
+      allow write: if hasRole('admin', null);
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if hasRole('admin', null);
+    }
+
+    match /menu_items/{itemId} {
+      allow read: if true;
+      allow write: if hasRole('admin', null);
+    }
+
+    match /item_variants/{variantId} {
+      allow read: if true;
+      allow write: if hasRole('admin', null);
+    }
+
+    match /modifier_groups/{groupId} {
+      allow read: if true;
+      allow write: if hasRole('admin', null);
+    }
+
+    match /modifiers/{modifierId} {
+      allow read: if true;
+      allow write: if hasRole('admin', null);
+    }
+
+    match /item_modifier_groups/{id} {
+      allow read: if true;
+      allow write: if hasRole('admin', null);
+    }
+
+    match /combos/{comboId} {
+      allow read: if true;
+      allow write: if hasRole('admin', null);
+    }
+
+    match /combo_slots/{slotId} {
+      allow read: if true;
+      allow write: if hasRole('admin', null);
+    }
+
+    match /combo_slot_options/{optionId} {
+      allow read: if true;
+      allow write: if hasRole('admin', null);
+    }
+
+    match /store_menu_availability/{id} {
+      allow read: if true;
+      allow write: if hasRole('admin', null) || hasRole('store_manager', resource.data.store_id);
+    }
+
+    match /orders/{orderId} {
+      allow read: if isOwner(resource.data.customer_id) || hasRole('admin', null) || hasRole('cashier', resource.data.store_id) || hasRole('kitchen', resource.data.store_id) || hasRole('store_manager', resource.data.store_id);
+      allow create: if isAuthenticated();
+      allow update: if hasRole('admin', null) || hasRole('cashier', resource.data.store_id) || hasRole('kitchen', resource.data.store_id) || hasRole('store_manager', resource.data.store_id);
+      allow delete: if false;
+    }
+
+    match /order_items/{itemId} {
+      allow read: if hasOrderAccess(resource.data.order_id);
+      allow create: if isAuthenticated();
+      allow update: if hasRole('admin', null) || hasRole('cashier', resource.data.store_id) || hasRole('kitchen', resource.data.store_id);
+      allow delete: if false;
+    }
+
+    match /order_item_modifiers/{id} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+
+    match /order_status_events/{eventId} {
+      allow read: if hasOrderAccess(resource.data.order_id);
+      allow create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+
+    match /payments/{paymentId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+  }
+}
